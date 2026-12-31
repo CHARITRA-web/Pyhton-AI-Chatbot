@@ -1,55 +1,75 @@
+
 import random
-import json # data ko file me store karega!
+import json
 
-response={ 
-    "hello":["Hi!","Hello!","Hey!"],
-    "how are you":"I am fine",
-    "who created you":"I was created by charitra yogi",
-    "what is your name":" my name is magic chatbot",
-    "what can you do":"I can do something special for you",
-    "thank you":"it's my pleasure",
-    "good morning":"A Very good morning: Have a nice day",
-    
-
-    "bye":"Good bye!"
-       
-
-}  
-memory = {
-    "name":"charitra",
-    "city":"Bhopal",
-    "course":"CSBS"
+# Chatbot responses
+response = {
+    "hello": ["Hi!", "Hello!", "Hey!"],
+    "how are you": "I am fine",
+    "who created you": "I was created by Charitra Yogi",
+    "what is your name": "My name is Magic Chatbot",
+    "what can you do": "I can do something special for you",
+    "thank you": "It's my pleasure",
+    "good morning": "A very good morning! Have a nice day",
+    "bye": "Goodbye!"
 }
-with open("memory.json","w") as file:
-     json.dump(memory, file)
-with open("memory.json","r") as file:
-    memory = json.load(file)
-# function define karna hai
 
+# Load existing memory
+try:
+    with open("memory.json", "r") as file:
+        memory = json.load(file)
+
+except FileNotFoundError:
+    memory = {
+        "name": "charitra",
+        "city": "Bhopal",
+        "course": "CSBS"
+    }
+
+
+# Save memory function
+def save_memory():
+    with open("memory.json", "w") as file:
+        json.dump(memory, file, indent=4)
+
+
+# Chatbot response function
 def get_response(message):
 
     # Store name
     if "my name is" in message:
         name = message.replace("my name is", "").strip()
+
         if not name:
-            return " please tell me your name."
+            return "Please tell me your name."
+
         memory["name"] = name
+        save_memory()
+
         return f"Nice to meet you, {name}!"
 
     # Store city
     elif "i live in" in message:
         city = message.replace("i live in", "").strip()
+
         if not city:
-            return "please tell me your city."
+            return "Please tell me your city."
+
         memory["city"] = city
+        save_memory()
+
         return f"Nice! You live in {city}."
 
     # Store course
-    elif "i study" in message:
-        course = message.replace("i study in", "").strip()
+    elif "i study in" in message or "i study" in message:
+        course = message.replace("i study in", "").replace("i study", "").strip()
+
         if not course:
-            return"please tell me your course."
+            return "Please tell me your course."
+
         memory["course"] = course
+        save_memory()
+
         return f"Great! You study {course}."
 
     # Greeting
@@ -58,9 +78,7 @@ def get_response(message):
 
     # Retrieve memory
     elif "what is my name" in message:
-        if "name" in memory:
-           return f"Your name is {memory.get('name', 'unknown')}."
-        return"you haven't told me your name yet."
+        return f"Your name is {memory.get('name', 'unknown')}."
 
     elif "which city do i live in" in message:
         return f"You live in {memory.get('city', 'unknown')}."
@@ -79,7 +97,8 @@ def get_response(message):
 
     return "Sorry, I don't understand."
 
-# while loop       
+
+# Main chatbot loop
 while True:
     message = input("you: ").lower().strip()
 
@@ -87,6 +106,5 @@ while True:
         print("chatbot: Goodbye!")
         break
 
-    else:
-        answer = get_response(message)
-        print("chatbot:", answer)           
+    answer = get_response(message)
+    print("chatbot:", answer)
