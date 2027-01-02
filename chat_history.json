@@ -1,0 +1,18 @@
+[
+    {
+        "user": "my name is raja",
+        "chatbot": "Nice to meet you, raja!"
+    },
+    {
+        "user": "how are you",
+        "chatbot": "I am fine"
+    },
+    {
+        "user": "what about you",
+        "chatbot": "Sorry, I don't understand."
+    },
+    {
+        "user": "okay",
+        "chatbot": "Sorry, I don't understand."
+    }
+]

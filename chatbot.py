@@ -1,6 +1,13 @@
 
 import random
 import json
+import os
+
+# Get the current file directory
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+MEMORY_FILE = os.path.join(BASE_DIR, "memory.json")
+
+CHAT_HISTORY_FILE = os.path.join(BASE_DIR,"chat_history.json")
 
 # Chatbot responses
 response = {
@@ -16,7 +23,7 @@ response = {
 
 # Load existing memory
 try:
-    with open("memory.json", "r") as file:
+    with open(MEMORY_FILE, "r") as file:
         memory = json.load(file)
 
 except FileNotFoundError:
@@ -26,11 +33,30 @@ except FileNotFoundError:
         "course": "CSBS"
     }
 
+    with open(MEMORY_FILE, "w") as file:
+        json.dump(memory, file, indent=4)
+# load existing chat history 
+# Load existing chat history
+try:
+    with open(CHAT_HISTORY_FILE, "r") as file:
+        chat_history = json.load(file)
+
+except (FileNotFoundError, json.JSONDecodeError):
+    chat_history = []
+
+    with open(CHAT_HISTORY_FILE, "w") as file:
+        json.dump(chat_history, file, indent=4)
+
 
 # Save memory function
 def save_memory():
-    with open("memory.json", "w") as file:
+    with open(MEMORY_FILE, "w") as file:
         json.dump(memory, file, indent=4)
+
+# save chat history function
+def save_chat_history():
+    with open(CHAT_HISTORY_FILE,"w") as file:
+        json.dump(chat_history,file,indent = 4)
 
 
 # Chatbot response function
@@ -100,11 +126,20 @@ def get_response(message):
 
 # Main chatbot loop
 while True:
-    message = input("you: ").lower().strip()
+
+    message = input("You: ").lower().strip()
 
     if message == "bye":
-        print("chatbot: Goodbye!")
+        print("Chatbot: Goodbye!")
         break
 
     answer = get_response(message)
-    print("chatbot:", answer)
+
+    chat_history.append({
+        "user": message,
+        "chatbot": answer
+    })
+
+    save_chat_history()
+
+    print("Chatbot:", answer)
